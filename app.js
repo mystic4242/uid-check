@@ -31,6 +31,12 @@ function getValue(profile,fieldMap,key,...paths){
 function renderAllFields(profile,fieldMap){
   const host=$("all-fields-container"); host.replaceChildren();
   const source=Array.from(fieldMap,([key,value])=>({key,value}));
+  // Include additional response-level fields that are not part of all_fields.
+  const excludedRoot=new Set(["all_fields","player","raw","raw_data","battle_royale","clash_squad","guild","pet","equipment","valuation"]);
+  Object.entries(profile).forEach(([key,value])=>{
+    if(excludedRoot.has(key)||fieldMap.has(key)||value===undefined||value===null||typeof value==="object")return;
+    source.push({key,value});
+  });
   const groups=[
     {title:"Player & Account",test:k=>/^(name|uid|id|region|region_name|region_flag|account_type|level|exp|likes|gender|language|signature|created_at|days_old|last_login|last_updated|fetched_at|source|release_version|most_recent_ob|season_id|mode_prefer|time_active|honor_score|credit_score|fromDatabase|cached|success|years_old|diamond_cost|booyah_pass|fire_pass|has_elite_pass|prime_level|celebrity_status|title|rank_show)$/.test(k)},
     {title:"Ranked Stats",test:k=>/^(br_|cs_|show_br_rank|show_cs_rank)/.test(k)},
@@ -67,6 +73,30 @@ function renderAllFields(profile,fieldMap){
     entries.forEach(([key,value])=>addFieldCard(grid,key,value));
     section.append(heading,grid);host.append(section);
   });
+
+  // raw_data contains additional original API sections (including guild-owner
+  // rank entries) that are not represented in the flattened all_fields list.
+  let rawSections=profile.raw_data;
+  if(typeof rawSections==="string"){try{rawSections=JSON.parse(rawSections);}catch{rawSections=null;}}
+  const renderNested=(parent,title,data)=>{
+    if(Array.isArray(data)){
+      addFieldCard(parent,title,data.map(item=>typeof item==="object"?JSON.stringify(item):item).join(" · "));
+      return;
+    }
+    if(!data||typeof data!=="object"){addFieldCard(parent,title,data);return;}
+    Object.entries(data).forEach(([key,value])=>{
+      const path=title?title+" · "+labelize(key):labelize(key);
+      if(value&&typeof value==="object"&&!Array.isArray(value))renderNested(parent,path,value);
+      else addFieldCard(parent,path,Array.isArray(value)?value.map(item=>typeof item==="object"?JSON.stringify(item):item).join(" · "):value);
+    });
+  };
+  if(rawSections&&typeof rawSections==="object"){
+    const section=document.createElement("section");section.className="all-fields-group nested-fields";
+    const heading=document.createElement("h3");heading.textContent="Original API Data · Nested Sections";
+    const grid=document.createElement("div");grid.className="all-fields-grid";
+    Object.entries(rawSections).forEach(([key,value])=>renderNested(grid,key,value));
+    section.append(heading,grid);host.append(section);
+  }
   allFieldRows=Array.from(host.querySelectorAll(".all-field"));
   $("all-fields-count").textContent=source.length+" API fields";
   filterAllFields($("field-search").value);
@@ -96,6 +126,8 @@ function renderPlayer(raw){
   setText("player-likes",value("likes","likes","like_count"));
   setText("player-exp",value("exp","exp","experience"));
   setText("player-credit",value("credit_score","credit_score","creditScore"));
+  const primeLevel=first(value("prime_level","prime_level"),object(profile.raw_data?.AccountInfo).PrimeLevel);
+  setText("player-prime",primeLevel===undefined?"Not available":primeLevel);
   setText("br-tier",first(br.tier,value("br_rank","br_rank")));
   setText("br-points",first(br.points,value("br_rank_point","br_rank_point")));
   setText("br-peak",first(br.max_rank,value("br_max_rank","br_max_rank")));
@@ -143,7 +175,7 @@ form.addEventListener("submit",async event=>{
 });
 $("copy-button").addEventListener("click",async()=>{
   if(!currentPlayer)return;
-  const summary=["Player: "+first(currentPlayer.name,"Unknown"),"UID: "+first(currentPlayer.uid,input.value.trim()),"Level: "+first(currentPlayer.level,"—"),"Region: "+first(currentPlayer.region_name,currentPlayer.region,"—"),"Likes: "+first(currentPlayer.likes,"—")].join("\n");
+  const summary=["Player: "+first(currentPlayer.name,"Unknown"),"UID: "+first(currentPlayer.uid,input.value.trim()),"Level: "+first(currentPlayer.level,"—"),"Prime Level: "+first(currentPlayer.prime_level,"Not available"),"Region: "+first(currentPlayer.region_name,currentPlayer.region,"—"),"Likes: "+first(currentPlayer.likes,"—")].join("\n");
   try{await navigator.clipboard.writeText(summary);$("copy-button").textContent="COPIED";}
   catch{setStatus("Clipboard access is unavailable in this browser.","error");}
 });
