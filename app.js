@@ -18,7 +18,7 @@ function setText(id, value) { $(id).textContent = display(value); }
 function setStatus(message = "", type = "") { statusLine.textContent = message; statusLine.className = ("status-line " + type).trim(); }
 function safeObject(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
 function rankValue(rank, ...keys) { return firstValue(...keys.map(key => rank?.[key])); }
-function labelize(key) { return String(key).replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ").replace(/\\bbr\\b/gi,"BR").replace(/\\bcs\\b/gi,"CS").replace(/\\buid\\b/gi,"UID").replace(/\\bid\\b/gi,"ID").replace(/\\bexp\\b/gi,"EXP").replace(/\\bbp\\b/gi,"BP").replace(/\\bapi\\b/gi,"API").replace(/\\b ob /gi," OB ").replace(/^\\w/,c=>c.toUpperCase()); }
+function labelize(key) { return String(key).replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ").replace(/\bbr\b/gi,"BR").replace(/\bcs\b/gi,"CS").replace(/\buid\b/gi,"UID").replace(/\bid\b/gi,"ID").replace(/\bexp\b/gi,"EXP").replace(/\bbp\b/gi,"BP").replace(/\bapi\b/gi,"API").replace(/\b ob /gi," OB ").replace(/^\w/,c=>c.toUpperCase()); }
 function addFieldCard(container, label, value) {
   const card = document.createElement("div");
   card.className = "all-field";
@@ -112,7 +112,7 @@ function renderPlayer(raw) {
   setText("pet-name", firstValue(pet.name, pet.pet_name, player.pet_name, "No pet information"));
   setText("pet-level", firstValue(pet.level, pet.pet_level, player.pet_level));
   setText("pet-id", firstValue(pet.id, pet.pet_id, player.pet_id));
-  const initials = String(firstValue(player.name, player.nickname, "FF")).trim().split(/\\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase();
+  const initials = String(firstValue(player.name, player.nickname, "FF")).trim().split(/\s+/).slice(0,2).map(part => part[0]).join("").toUpperCase();
   $("avatar").textContent = initials || "FF";
   $("raw-json").textContent = JSON.stringify(raw, null, 2);
   renderAllFields(player, raw);
@@ -141,7 +141,7 @@ async function lookup(uid) {
 form.addEventListener("submit", async event => {
   event.preventDefault();
   const uid = input.value.trim();
-  if (!/^\\d{5,20}$/.test(uid)) { setStatus("Enter a numeric UID between 5 and 20 digits.", "error"); input.focus(); return; }
+  if (!/^\d{5,20}$/.test(uid)) { setStatus("Enter a numeric UID between 5 and 20 digits.", "error"); input.focus(); return; }
   button.disabled = true; button.querySelector("span").textContent = "CHECKING...";
   setStatus("Connecting to the player database…");
   try { renderPlayer(await lookup(uid)); }
@@ -150,7 +150,7 @@ form.addEventListener("submit", async event => {
 });
 $("copy-button").addEventListener("click", async () => {
   if (!currentPlayer) return;
-  const summary = ["Player: " + firstValue(currentPlayer.name,currentPlayer.nickname,"Unknown"),"UID: " + firstValue(currentPlayer.uid,currentPlayer.account_id,input.value.trim()),"Level: " + firstValue(currentPlayer.level,"—"),"Region: " + firstValue(currentPlayer.region_name,currentPlayer.region,"—"),"Likes: " + firstValue(currentPlayer.likes,"—")].join("\\n");
+  const summary = ["Player: " + firstValue(currentPlayer.name,currentPlayer.nickname,"Unknown"),"UID: " + firstValue(currentPlayer.uid,currentPlayer.account_id,input.value.trim()),"Level: " + firstValue(currentPlayer.level,"—"),"Region: " + firstValue(currentPlayer.region_name,currentPlayer.region,"—"),"Likes: " + firstValue(currentPlayer.likes,"—")].join("\n");
   try { await navigator.clipboard.writeText(summary); $("copy-button").textContent = "COPIED"; }
   catch { setStatus("Clipboard access is unavailable in this browser.", "error"); }
 });
