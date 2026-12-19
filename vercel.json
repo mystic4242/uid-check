@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/player",
+      "destination": "https://auraffxserverinfocheckerapi.onrender.com/api/player"
+    },
+    {
+      "source": "/health",
+      "destination": "https://auraffxserverinfocheckerapi.onrender.com/health"
+    }
+  ]
+}
