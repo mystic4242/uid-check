@@ -7,7 +7,7 @@ let currentPlayer = null, allFieldRows = [];
 const object = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
 const first = (...values) => values.find(value => value !== undefined && value !== null && value !== "" && value !== "None");
 const fmt = value => {
-  if (value === undefined || value === null || value === "" || value === "None") return "—";
+  if (value === undefined || value === null || value === "" || value === "None") return "Not set";
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value === "number") return new Intl.NumberFormat().format(value);
   if (Array.isArray(value)) return value.length ? value.map(fmt).join(", ") : "—";
