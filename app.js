@@ -1,4 +1,4 @@
-const API_BASE = "https://auraffxserverinfocheckerapi.onrender.com";
+const API_BASE = "";
 const $ = id => document.getElementById(id);
 const form = $("lookup-form"), input = $("uid-input"), button = $("search-button");
 const statusLine = $("status-line"), resultSection = $("result-section"), emptyState = $("empty-state");
@@ -151,7 +151,7 @@ function renderPlayer(raw){
 async function lookup(uid){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),75000);
   try{
-    const response=await fetch(API_BASE+"/api/player?uid="+encodeURIComponent(uid),{headers:{Accept:"application/json"},signal:controller.signal});
+    const response=await fetch("/api/player?uid="+encodeURIComponent(uid),{headers:{Accept:"application/json"},signal:controller.signal});
     if(response.status===429)throw new Error("The API is busy. Wait a few seconds and try again.");
     let payload;try{payload=await response.json();}catch{throw new Error("The API returned an unreadable response. Try again later.");}
     if(!response.ok||payload?.success===false||payload?.error)throw new Error(payload?.error||payload?.message||("Lookup failed (HTTP "+response.status+")."));
@@ -180,7 +180,7 @@ $("copy-button").addEventListener("click",async()=>{
   catch{setStatus("Clipboard access is unavailable in this browser.","error");}
 });
 $("field-search").addEventListener("input",event=>filterAllFields(event.target.value));
-fetch(API_BASE+"/health",{headers:{Accept:"application/json"}}).catch(()=>{});
+fetch("/health",{headers:{Accept:"application/json"}}).catch(()=>{});
 
 
 /* Reveal the page after its assets have loaded, with a brief branded intro. */
