@@ -149,3 +149,15 @@ $("copy-button").addEventListener("click",async()=>{
 });
 $("field-search").addEventListener("input",event=>filterAllFields(event.target.value));
 fetch(API_BASE+"/health",{headers:{Accept:"application/json"}}).catch(()=>{});
+
+
+/* Reveal the page after its assets have loaded, with a brief branded intro. */
+const siteLoader = $("site-loader");
+const loaderStartedAt = performance.now();
+window.addEventListener("load", () => {
+  const remaining = Math.max(0, 900 - (performance.now() - loaderStartedAt));
+  setTimeout(() => {
+    siteLoader?.classList.add("is-hidden");
+    setTimeout(() => siteLoader?.remove(), 500);
+  }, remaining);
+}, { once: true });
